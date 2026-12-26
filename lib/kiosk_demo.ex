@@ -65,14 +65,6 @@ defmodule KioskDemo do
   end
 
   @doc false
-  @spec ssh_check_pass(charlist(), charlist()) :: boolean()
-  def ssh_check_pass(_provided_username, provided_password) do
-    correct_password = Application.get_env(:kiosk_demo, :password, "kiosk")
-
-    provided_password == to_charlist(correct_password)
-  end
-
-  @doc false
   @spec ssh_show_prompt(:ssh.ip_port(), charlist(), charlist()) ::
           {charlist(), charlist(), charlist(), boolean()}
   def ssh_show_prompt(_peer, _username, _service) do

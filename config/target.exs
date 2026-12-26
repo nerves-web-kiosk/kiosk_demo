@@ -27,8 +27,12 @@ config :nerves, :erlinit, update_clock: true
 # * See https://ssh-subsystem-fwup.hexdocs.pm/readme.html for firmware updates
 
 config :nerves_ssh,
+  # Minimum password hash iterations since hardcoded password
+  pbkdf2_iterations: 1000,
+  # Hashed version of "kiosk"
+  unlisted_user_password:
+    "pbkdf2_sha256$1000$28e5d18dea72dbe13ba743e0364553f1$CNhn9XWqOcSGmUlQORcYUZA1NMbnRcMffMCyfO9YLF4=",
   daemon_option_overrides: [
-    pwdfun: {KioskDemo, :ssh_check_pass, 2},
     auth_method_kb_interactive_data: {KioskDemo, :ssh_show_prompt, 3}
   ]
 
