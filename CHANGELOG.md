@@ -4,6 +4,10 @@
 -->
 # Changelog
 
+## v0.5.2
+  * Update Nerves systems for security fixes
+  * Update to NervesSSH 2.0
+
 ## v0.5.1
 
 * Changes
