@@ -17,12 +17,14 @@ defmodule KioskDemoWeb.LoadingController do
   def show(conn, _params), do: send_resp(conn, 400, "missing `next`")
 
   defp safe?(url) do
-    case URI.parse(url) do
-      %URI{scheme: s, host: h} when s in @safe_schemes and is_binary(h) -> true
+    case URI.new(url) do
+      {:ok, %URI{scheme: s, host: h}} when s in @safe_schemes -> h not in [nil, ""]
       _ -> false
     end
   end
 
+  # `next` comes from the outside. It's only used as an escaped attribute and never
+  # becomes part of the script.
   defp render_html(next) do
     """
     <!doctype html>
@@ -37,12 +39,12 @@ defmodule KioskDemoWeb.LoadingController do
         .label { font-size: 3rem; font-weight: 300; letter-spacing: 0.05em; }
       </style>
     </head>
-    <body>
+    <body data-next="#{Plug.HTML.html_escape(next)}">
       <div class="label">Loading…</div>
       <script>
         window.addEventListener('load', function() {
           requestAnimationFrame(function() {
-            window.location.replace(#{Jason.encode!(next)});
+            window.location.replace(document.body.dataset.next);
           });
         });
       </script>
