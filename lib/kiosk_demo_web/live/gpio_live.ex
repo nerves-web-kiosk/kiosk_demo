@@ -7,6 +7,12 @@ defmodule KioskDemoWeb.GPIOLive do
 
   alias Circuits.GPIO
 
+  # Event parameters come from the browser and could be anything. They're only looked up here,
+  # because Erlang never frees the atoms that String.to_atom/1 creates.
+  @directions %{"input" => :input, "output" => :output}
+  @pull_modes %{"none" => :none, "pullup" => :pullup, "pulldown" => :pulldown}
+  @values %{"0" => 0, "1" => 1}
+
   def render(assigns) do
     ~H"""
     <div class="h-screen flex flex-col bg-slate-50">
@@ -307,7 +313,7 @@ defmodule KioskDemoWeb.GPIOLive do
 
   def handle_event("set_direction", %{"label" => label, "direction" => direction_str}, socket) do
     with gpio_state when gpio_state != nil <- Map.get(socket.assigns.open_gpios, label),
-         direction <- String.to_atom(direction_str),
+         {:ok, direction} <- Map.fetch(@directions, direction_str),
          true <- gpio_state.direction != direction do
       GPIO.close(gpio_state.ref)
 
@@ -334,7 +340,7 @@ defmodule KioskDemoWeb.GPIOLive do
   def handle_event("set_pull_mode", %{"label" => label, "pull_mode" => pull_mode_str}, socket) do
     with gpio_state when gpio_state != nil <- Map.get(socket.assigns.open_gpios, label),
          :input <- gpio_state.direction,
-         pull_mode <- String.to_atom(pull_mode_str),
+         {:ok, pull_mode} <- Map.fetch(@pull_modes, pull_mode_str),
          true <- gpio_state.pull_mode != pull_mode do
       GPIO.close(gpio_state.ref)
 
@@ -357,8 +363,8 @@ defmodule KioskDemoWeb.GPIOLive do
 
   def handle_event("set_value", %{"label" => label, "gpio_value" => value_str}, socket) do
     with gpio_state when gpio_state != nil <- Map.get(socket.assigns.open_gpios, label),
-         :output <- gpio_state.direction do
-      value = String.to_integer(value_str)
+         :output <- gpio_state.direction,
+         {:ok, value} <- Map.fetch(@values, value_str) do
       :ok = GPIO.write(gpio_state.ref, value)
 
       updated_state = %{gpio_state | value: value}
@@ -370,7 +376,8 @@ defmodule KioskDemoWeb.GPIOLive do
     end
   end
 
-  def handle_event("myelin:" <> _event, _params, socket) do
+  # Myelin's events, and requests that this page never sends
+  def handle_event(_event, _params, socket) do
     {:noreply, socket}
   end
 
