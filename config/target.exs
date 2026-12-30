@@ -4,6 +4,9 @@ config :nerves, application_sort: [init: [:logger_backends, :nerves_runtime, :ne
 
 config :nerves_runtime, startup_guard_enabled: true
 
+# Secrets that are created on the device are stored here
+config :kiosk_demo, data_dir: "/data/kiosk_demo"
+
 config :myelin,
   trusted_origins: ["http://localhost:4000"],
   scripts: %{

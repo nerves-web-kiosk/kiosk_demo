@@ -65,8 +65,18 @@ defmodule KioskDemo.Application do
       # Start a worker by calling: KioskDemo.Worker.start_link(arg)
       # {KioskDemo.Worker, arg},
       # Start to serve requests, typically the last entry
-      KioskDemoWeb.Endpoint
+      {KioskDemoWeb.Endpoint, endpoint_options()}
     ]
+  end
+
+  # The dev and test configurations have a fixed key. Devices create their own. That can't be
+  # done in runtime.exs, because it runs before Nerves has mounted the data partition.
+  defp endpoint_options() do
+    config = Application.get_env(:kiosk_demo, KioskDemoWeb.Endpoint, [])
+
+    if config[:secret_key_base],
+      do: [],
+      else: [secret_key_base: KioskDemo.Secret.fetch("secret_key_base")]
   end
 
   if Mix.target() == :host do

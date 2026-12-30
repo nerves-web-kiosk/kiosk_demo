@@ -15,8 +15,10 @@ config :kiosk_demo, KioskDemoWeb.Endpoint,
   http: [ip: {0, 0, 0, 0}, port: 4000],
   check_origin: false,
   code_reloader: false,
-  debug_errors: true,
-  secret_key_base: "hb/peKNv21ttmBwvr+/YTwyJ4FJUJzsyteDrKT16A/4WFRm16GuOBd3rYa2KpGNk"
+  debug_errors: true
+
+# There's no secret_key_base here, because everyone could read it. Each device creates its own
+# when it starts for the first time. See KioskDemo.Secret.
 
 # Do not print debug messages in production
 config :logger, level: :info
