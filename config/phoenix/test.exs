@@ -16,3 +16,8 @@ config :phoenix, :plug_init_mode, :runtime
 # Enable helpful, but potentially expensive runtime checks
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
+
+# Simulate GPIOs, so that tests never touch real pins when they run on a Raspberry Pi. This is
+# a compile-time setting. After changing it, run
+# `MIX_ENV=test mix deps.compile circuits_gpio --force`.
+config :circuits_gpio, default_backend: {Circuits.GPIO.CDev, test: true}
