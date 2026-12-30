@@ -22,7 +22,8 @@ defmodule KioskDemo.MixProject do
       aliases: aliases(),
       deps: deps(),
       docs: docs(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      compilers: native_compilers(Mix.target()) ++ [:phoenix_live_view] ++ Mix.compilers(),
+      make_clean: ["clean"],
       listeners: listeners(Mix.target(), Mix.env()),
       releases: [{@app, release()}]
     ]
@@ -39,6 +40,10 @@ defmodule KioskDemo.MixProject do
   def cli do
     [preferred_envs: %{docs: :docs}, preferred_target: %{run: :host, test: :host}]
   end
+
+  # The Makefile builds a workaround for the browser, which only devices run
+  defp native_compilers(:host), do: []
+  defp native_compilers(_target), do: [:elixir_make]
 
   # Specifies which paths to compile per environment.
   defp elixirc_paths(:test), do: ["lib", "test/support"]
@@ -57,6 +62,7 @@ defmodule KioskDemo.MixProject do
       {:dialyxir, "~> 1.2", only: :dev, runtime: false},
 
       # Dependencies for all targets
+      {:elixir_make, "~> 0.9", runtime: false},
       {:nerves, "~> 2.0.0-pre.4", runtime: false},
       {:ring_logger, "~> 0.11.7"},
       {:logger_backends, "~> 1.0"},

@@ -23,7 +23,7 @@ defmodule KioskDemo.KioskSupervisor do
       [
         {"XDG_RUNTIME_DIR", @runtime_dir},
         {"DBUS_SESSION_BUS_ADDRESS", @dbus_session_bus_address}
-      ] ++ Myelin.browser_env()
+      ] ++ browser_fix() ++ Myelin.browser_env()
 
     children = [
       Supervisor.child_spec(
@@ -66,6 +66,15 @@ defmodule KioskDemo.KioskSupervisor do
     ]
 
     Supervisor.init(children, strategy: :rest_for_one)
+  end
+
+  # Without this, no page opens any more after the browser has shown another website.
+  # See c_src/wpe_dmabuf_fix.c.
+  if Mix.target() == :host do
+    defp browser_fix(), do: []
+  else
+    @browser_fix "priv/native/#{Mix.target()}/wpe_dmabuf_fix.so"
+    defp browser_fix(), do: [{"LD_PRELOAD", Application.app_dir(:kiosk_demo, @browser_fix)}]
   end
 
   # The :dbus library defaults the EXTERNAL SASL "cookie" to UID 1000; on Nerves
